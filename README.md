@@ -54,9 +54,14 @@ Trên điện thoại, các trang không có ở thanh dưới nằm trong mục
 
 ### Mở tài liệu từ buổi học hoặc công việc
 
-Bấm dòng **Gợi ý tài liệu** bên dưới buổi học hoặc công việc. App gợi ý tối đa 3 tài liệu cùng môn và kỹ năng. Từ đây bạn cũng mở được môn học, kệ tài liệu và ngày trên lịch.
+Mỗi buổi học và công việc hiện sẵn **một tài liệu chính** kèm phần cần học, ví dụ "Tuần 1, ngày 1–3, trang 18–23". Buổi có hai kỹ năng, như kanji và từ vựng, hiện mỗi kỹ năng một tài liệu. Nhãn **N4**, **N3** cạnh tên buổi là trình độ của giai đoạn đang học.
 
-Muốn tự chọn, bấm **Chọn tài liệu khác**, tick tài liệu hoặc dán link, rồi bấm Lưu.
+- Phần cần học chuyển sang bài kế tiếp khi bạn tick xong buổi. Lỡ một buổi thì không bị nhảy bài.
+- Bấm **Xem thêm** để xem giai đoạn, mở môn học hoặc cả kệ tài liệu.
+- Bấm **Đổi tài liệu** để tự chọn. Lựa chọn cho buổi học chỉ dùng trong giai đoạn hiện tại, sang giai đoạn mới app lấy lại tài liệu theo lộ trình.
+- Nếu môn chưa có lộ trình chi tiết, app chỉ chọn tài liệu đúng trình độ. Không chắc thì để trống và hiện nút **Chọn tài liệu**.
+
+Lộ trình chi tiết được nhập từ file, ở **Môn học**, nút **Nhập từ file**.
 
 File PDF trong máy tính chỉ có nút **Chép đường dẫn**, vì trình duyệt không cho trang web mở file trong máy. Để mở được cả trên điện thoại, đưa file lên Google Drive rồi dán link vào tài liệu.
 
