@@ -52,6 +52,7 @@ Hai giá trị này được phép công khai: mỗi người chỉ đọc đư�
    | `GEMINI_API_KEY` | key vừa tạo |
    | `ALLOWED_EMAILS` | email bạn dùng để đăng nhập, nhiều email cách nhau bằng dấu phẩy |
    | `GEMINI_MODEL` | không bắt buộc, mặc định `gemini-3.8-flash` |
+   | `GEMINI_FALLBACK` | không bắt buộc, model dự phòng khi quá tải, mặc định `gemini-3.6-flash` |
 
 4. Tải lại trang, vào **Trợ lý AI** và bấm **Mình hiểu, bật trợ lý**.
 
@@ -67,6 +68,7 @@ Chỉ email trong `ALLOWED_EMAILS` gọi được AI, nên người khác không
 | Bấm link xác nhận nhưng chưa đăng nhập | Quay lại trang và đăng nhập bằng mật khẩu |
 | Không kết nối được sau một thời gian không dùng | Dự án miễn phí tạm dừng sau khoảng một tuần ít hoạt động. Vào Supabase để bật lại |
 | Chưa gọi được máy chủ AI | Kiểm tra tên function là `kaeru-ai` và xem **Logs** của nó |
+| Gemini đang quá tải | Lỗi tạm thời phía Google. Chờ ít phút rồi bấm **Hỏi lại** |
 | Đã chạm giới hạn dùng AI | Chờ rồi thử lại. Xem hạn mức tại https://aistudio.google.com/rate-limit |
 
 ## Cách đồng bộ hoạt động

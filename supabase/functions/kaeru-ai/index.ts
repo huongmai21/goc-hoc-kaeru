@@ -3,6 +3,7 @@
 //   GEMINI_API_KEY   key lấy từ Google AI Studio
 //   ALLOWED_EMAILS   email được dùng AI, cách nhau bằng dấu phẩy
 //   GEMINI_MODEL     không bắt buộc, mặc định gemini-3.8-flash
+//   GEMINI_FALLBACK  không bắt buộc, model dùng khi model chính quá tải, mặc định gemini-3.6-flash
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -50,6 +51,61 @@ function toContents(messages: unknown) {
   return out;
 }
 
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Model chính thử 2 lần, rồi tới model dự phòng 2 lần. Tổng cộng tối đa khoảng 110 giây.
+// deno-lint-ignore no-explicit-any
+async function askGemini(key: string, contents: unknown, json: boolean): Promise<any> {
+  const main = env("GEMINI_MODEL") || "gemini-3.8-flash";
+  const models = [...new Set([main, env("GEMINI_FALLBACK") || "gemini-3.6-flash"])];
+  const end = Date.now() + 110000;
+  let fail = { status: 502, code: "upstream_error" };
+  for (const model of models) {
+    for (let turn = 0; turn < 2; turn++) {
+      if (turn) await wait(1500);
+      const left = end - Date.now();
+      if (left < 3000) return { fail };
+      let status = 0;
+      try {
+        const r = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({
+              contents,
+              generationConfig: {
+                maxOutputTokens: 8192,
+                ...(json ? { responseMimeType: "application/json" } : {}),
+              },
+            }),
+            signal: AbortSignal.timeout(Math.min(left, 55000)),
+          },
+        );
+        if (r.ok) return await r.json();
+        status = r.status;
+        // Ghi vào Logs của function để dễ tìm lỗi, không ghi nội dung câu hỏi
+        console.error("Gemini", model, status, (await r.text()).slice(0, 500));
+      } catch (e) {
+        console.error("Gemini", model, e instanceof Error ? e.name : "error");
+      }
+      if ([400, 401, 403].includes(status)) return { fail: { status: 502, code: "bad_setup" } };
+      // Model dự phòng không có thì giữ lại lỗi của model chính
+      if (status === 404) {
+        if (model === main) fail = { status: 502, code: "bad_setup" };
+        break;
+      }
+      if (status === 429) {
+        fail = { status: 429, code: "rate_limited" };
+        break; // hạn mức tính riêng từng model, thử model khác
+      }
+      fail = { status: 503, code: "overloaded" };
+      if (!status) break; // chờ quá lâu, không thử lại cùng model
+    }
+  }
+  return { fail };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return reply(405, { code: "invalid_request" });
@@ -67,30 +123,8 @@ Deno.serve(async (req: Request) => {
     const contents = toContents(body?.messages);
     if (!contents) return reply(400, { code: "invalid_request" });
 
-    const model = env("GEMINI_MODEL") || "gemini-3.8-flash";
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          contents,
-          generationConfig: {
-            maxOutputTokens: 8192,
-            ...(body.json ? { responseMimeType: "application/json" } : {}),
-          },
-        }),
-        signal: AbortSignal.timeout(120000),
-      },
-    );
-    if (!r.ok) {
-      // Ghi vào Logs của function để dễ tìm lỗi, không ghi nội dung câu hỏi
-      console.error("Gemini", r.status, (await r.text()).slice(0, 500));
-      if (r.status === 429) return reply(429, { code: "rate_limited" });
-      if (r.status === 503) return reply(503, { code: "overloaded" });
-      return reply(502, { code: [400, 401, 403, 404].includes(r.status) ? "bad_setup" : "upstream_error" });
-    }
-    const data = await r.json();
+    const data = await askGemini(key, contents, !!body.json);
+    if (data.fail) return reply(data.fail.status, { code: data.fail.code });
     const c = data.candidates?.[0];
     const text = (c?.content?.parts ?? [])
       .filter((p: { thought?: boolean; text?: string }) => !p.thought && p.text)
