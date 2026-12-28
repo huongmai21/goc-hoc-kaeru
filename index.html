@@ -34,7 +34,7 @@ nav .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19
 nav a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:700;padding:7px 12px;border-radius:18px;min-height:46px}
 nav a:hover{background:#ffffff26}
 nav a[aria-current]{background:#fff;color:#135a9b}
-nav .foot{margin-top:auto;font-size:14px;padding:0 10px;line-height:1.4}
+#acct{color:#fff;text-align:left;padding:8px 10px;border-radius:14px;font-size:14px;line-height:1.35;min-height:44px}#acct:hover{background:#ffffff26}#acct b,#acct span{display:block;overflow:hidden;text-overflow:ellipsis}.lk{color:var(--blue);font-weight:700;min-height:44px;padding:0 6px}nav .foot{margin-top:auto;font-size:14px;padding:0 10px;line-height:1.4}
 main{padding:28px max(3vw,16px,env(safe-area-inset-right,0px)) 60px max(3vw,16px);max-width:1280px;width:100%}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}.top h1{flex:1 1 240px}
 .btn{background:var(--btn);color:#fff;font-weight:800;padding:8px 20px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:8px;--s:24px}
@@ -132,7 +132,7 @@ dialog{clip-path:inset(0 round 32px);scrollbar-width:thin}.warnb{background:ligh
 @media(max-width:860px){nav a.m{display:none}.more{display:flex!important}.lg{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.r .st{min-width:0}.mon .ev[class*=" c"]{background:var(--f)}.sub-h{--s:60px;padding:16px}}
 @media(max-width:1080px){.today,.calw{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){#app{display:block}
-nav{position:fixed;inset:auto 0 0 0;height:auto;top:auto;z-index:5;flex-direction:row;gap:0;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}nav .brand,nav .foot{display:none}
+nav{position:fixed;inset:auto 0 0 0;height:auto;top:auto;z-index:5;flex-direction:row;gap:0;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}nav .brand,nav .foot,#acct{display:none}
 nav a{flex:1;flex-direction:column;gap:0;font-size:12px;padding:4px 0;justify-content:center;border-radius:14px;white-space:nowrap;--s:30px;letter-spacing:-.02em}
 main{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(110px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px))}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .notes{grid-template-columns:minmax(0,1fr)}.notes.open .nl{display:none}.notes:not(.open) .ed{display:none}}
@@ -147,7 +147,7 @@ main{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(1
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="defs"></svg>
 <div id="app">
-<nav aria-label="Các trang"><div class="brand"><svg class="i"><use href="#i-frog"/></svg>Góc học Kaeru</div><div id="links" style="display:contents"></div><p class="foot" id="foot"></p></nav>
+<nav aria-label="Các trang"><div class="brand"><svg class="i"><use href="#i-frog"/></svg>Góc học Kaeru</div><div id="links" style="display:contents"></div><p class="foot" id="foot"></p><button id="acct" data-a="acct" hidden></button></nav>
 <main><p id="net" hidden></p><div id="main"></div></main>
 </div>
 <dialog id="dlg"></dialog><input type="file" id="imp" accept=".json,application/json" hidden aria-label="File sao lưu"><input type="file" id="pfimg" accept="image/*" hidden aria-label="Ảnh đại diện">
@@ -217,14 +217,16 @@ function drop(id){if(!ok())return;S.delete(id);push(id)}
 let run=0;const wait=[];async function gate(f){if(run>=4)await new Promise(r=>wait.push(r));run++;try{return await f()}finally{run--;wait.shift()?.()}}
 async function push(id){
  if(mode==='local'){LS.set('kaeru.data',[...S.values()]);return}
+ if(mode==='cloud')return queue(id);
  dirty.add(id);if(busy.has(id))return;busy.add(id);
  while(dirty.has(id)){dirty.delete(id);const v=S.get(id),w=()=>v?col.doc(id).set(v):col.doc(id).delete();
   for(let n=0;;n++)try{await gate(w);break}catch(e){if(n<5&&['unavailable','resource_exhausted'].includes(e?.code)){await new Promise(r=>setTimeout(r,700*2**n+Math.random()*400));continue}toast('Chưa lưu được thay đổi vừa rồi. Bạn thử lại nhé');break}}
  busy.delete(id)}
-function local(msg){mode='local';live=true;for(const x of LS.get('kaeru.data')||[])S.set(x.id,x);net(msg);render();auto()}
+function local(msg){mode='local';live=true;S.clear();for(const x of LS.get('kaeru.data')||[])S.set(x.id,x);net(msg);render();auto()}
 function net(m){$('#net').hidden=!m;$('#net').textContent=m||''}
 async function connect(){
- if(!window.claude?.use){aiSt='no';return local('')}
+ if(!window.claude?.use){aiSt='no';await js('config.js');return window.KAERU?.url&&KAERU.key?cloud():local('')}
+ AINM='Claude';
  claude.use('sample').then(s=>{AI=s;aiSt=s?'yes':'no';if(['assistant','portfolio'].includes(U.view)&&!dlg.open)render()},()=>{aiSt='no'});claude.use('downloads').then(d=>{DL=d},()=>{});
  const slow=setTimeout(()=>net('Chưa kết nối được dữ liệu, mình vẫn đang thử lại…'),10000);
  let db,id;try{db=await claude.use('db');const u=await claude.use('user');id=await u?.id()}catch{}
@@ -239,6 +241,81 @@ async function connect(){
   S.clear();m.forEach((v,k)=>S.set(k,v));
   const a=document.activeElement;if($('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))later=true;else render();auto()
  },()=>{clearTimeout(slow);live=false;net('Mất kết nối dữ liệu. Tải lại trang để tiếp tục nhé.')})}
+/* ---------- đăng nhập và đồng bộ bằng Supabase (chỉ khi config.js đã điền) ---------- */
+let SB=null,USER=null,first=true,signing=false;
+const CL={q:new Map(),ver:{},up:new Set(),run:0,t:0,n:0,since:0,ch:null,sy:0,again:0,ct:0,bad:''};
+const js=s=>new Promise(r=>{const e=document.createElement('script');e.src=s;e.onload=()=>r(true);e.onerror=()=>r(false);document.head.append(e)});
+const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort((a,b)=>a[0]<b[0]?-1:1)):x);
+const qk=()=>'kaeru.q.'+USER.id,ck=()=>'kaeru.c.'+USER.id;
+const soft=()=>{const a=document.activeElement;if($('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))later=true;else render()};
+const cache=()=>{clearTimeout(CL.ct);CL.ct=0;if(mode==='cloud'&&live)LS.set(ck(),[...S.values()])},cacheL=()=>{CL.ct||=setTimeout(cache,400)};
+/* thay đổi chưa gửi được giữ riêng trên máy, nên tắt trang giữa chừng cũng không mất */
+function pend(id,p,old){const m=LS.get(qk())||{};if(p)m[id]=p.v||0;else if(!(id in m)||canon(m[id])===canon(old.v||0))delete m[id];LS.set(qk(),Object.keys(m).length?m:null)}
+function queue(id){const v=S.get(id),p={v:v||null};CL.q.set(id,p);pend(id,p);cacheL();clearTimeout(CL.t);CL.t=setTimeout(cflush,250);acct()}
+async function cflush(){clearTimeout(CL.t);if(CL.run||mode!=='cloud'||!CL.q.size)return;CL.run=1;CL.bad='';const me=USER.id;let one=false;
+ try{while(CL.q.size&&USER?.id===me){const b=[...CL.q].slice(0,one?1:100);let r;
+   try{r=await SB.from('items').upsert(b.map(([id,p])=>({user_id:me,id,data:p.v||{},deleted:!p.v})),{onConflict:'user_id,id'}).select('id,rev')}catch(e){r={error:e,status:0}}
+   if(USER?.id!==me)return;
+   if(r.error){if([400,409,413,422].includes(r.status)){if(b.length>1){one=true;continue}CL.q.delete(b[0][0]);pend(b[0][0],null,b[0][1]);toast('Có một mục không đồng bộ được vì quá lớn hoặc sai định dạng');continue}
+    CL.bad=r.status===404||r.error.code==='42501'?'Chưa đồng bộ được: hãy chạy file supabase/schema.sql trong Supabase.':'Chưa đồng bộ được, thay đổi vẫn được giữ trên máy này. Mình sẽ tự thử lại.';break}
+   CL.n=0;for(const x of r.data||[]){CL.ver[x.id]=Math.max(CL.ver[x.id]||0,x.rev);CL.up.add(x.id)}
+   for(const[id,p]of b)if(CL.q.get(id)===p){CL.q.delete(id);pend(id,null,p)}}}
+ finally{CL.run=0;if(USER?.id===me){if(CL.bad)CL.t=setTimeout(cflush,Math.min(60000,2000*2**CL.n++));if(live)net(CL.bad);acct()}else if(CL.q.size)cflush()}}
+function take(r){if(CL.q.has(r.id)||(CL.ver[r.id]||0)>r.rev)return false;CL.ver[r.id]=r.rev;CL.since=Math.max(CL.since,r.rev);if(r.deleted)return S.delete(r.id);const v={...r.data,id:r.id};if(S.has(r.id)&&canon(S.get(r.id))===canon(v))return false;S.set(r.id,v);return true}
+async function sync(full){if(mode!=='cloud')return;if(CL.sy){CL.again=1;return}CL.sy=1;CL.up.clear();const me=USER.id,rows=[],from=CL.since-6e7;let after='',er=null;
+ try{for(;;){let r=SB.from('items').select('id,data,deleted,rev').eq('user_id',me).order('id').limit(500);if(after)r=r.gt('id',after);if(!full)r=r.gt('rev',from);const x=await r;if(x.error)throw x;rows.push(...x.data);if(x.data.length<500)break;after=x.data[x.data.length-1].id}}catch(e){er=e||{}}
+ CL.sy=0;if(USER?.id!==me||mode!=='cloud')return;
+ if(er){net(er.status===404||er.error?.code==='42501'?'Chưa có bảng dữ liệu: hãy chạy file supabase/schema.sql trong Supabase.':live?'Đang dùng bản lưu trên máy này. Mình sẽ đồng bộ khi có mạng.':'Chưa tải được dữ liệu của bạn. Mình đang thử lại…');clearTimeout(CL.rt);CL.rt=setTimeout(()=>sync(full),live?30000:5000);return false}
+ let ch=!live;if(full){const h=new Set(rows.filter(r=>!r.deleted).map(r=>r.id));for(const id of[...S.keys()])if(!h.has(id)&&!CL.q.has(id)&&!CL.up.has(id)){S.delete(id);ch=true}}
+ for(const r of rows)ch=take(r)||ch;live=true;net(CL.bad);cacheL();if(ch)soft();auto();acct();if(CL.again){CL.again=0;sync()}return true}
+function listen(){const me=USER.id,on=p=>{if(USER?.id!==me)return;if(!p.new?.data)return sync();if(take(p.new)){cacheL();soft()}},f={schema:'public',table:'items',filter:'user_id=eq.'+me};
+ CL.ch=SB.channel('items-'+me).on('postgres_changes',{event:'INSERT',...f},on).on('postgres_changes',{event:'UPDATE',...f},on).subscribe(s=>{if(s==='SUBSCRIBED')sync()})}
+async function enter(u,ask){USER={id:u.id,email:u.email||''};LS.set('kaeru.who',USER);mode='cloud';live=false;S.clear();Object.assign(CL,{q:new Map(),ver:{},since:0,n:0,bad:'',again:0,sy:0});
+ const c=LS.get(ck());if(c){for(const x of c)S.set(x.id,x);live=true}
+ for(const[id,v]of Object.entries(LS.get(qk())||{})){CL.q.set(id,{v:v||null});v?S.set(id,v):S.delete(id)}
+ net(live?'':'Đang tải dữ liệu của bạn…');render();acct();aiInit();cflush();listen();const done=await sync(true);if(done&&(ask||!c)&&USER?.id===u.id)offer()}
+function leave(){if(CL.ch)SB.removeChannel(CL.ch);clearTimeout(CL.t);clearTimeout(CL.rt);cache();CL.ch=null;USER=null;AI=null;aiSt='no';aiCtl?.abort();S.clear();local('');acct()}
+const mine=()=>(LS.get('kaeru.data')||[]).filter(x=>x?.id&&!S.has(x.id));
+function offer(){const n=mine().length;if(!n||dlg.open)return;D=null;dlg.innerHTML=`<h2>Đưa dữ liệu trên máy này lên tài khoản?</h2><p>Trình duyệt này đang có ${n} mục chưa có trong tài khoản. Mục đã có sẵn trong tài khoản được giữ nguyên.</p><div class="row"><button class="btn" data-a="upl">Đưa ${n} mục lên</button><button class="btn alt" data-a="x">Để sau</button></div>`;dlg.showModal()}
+/* session null nhưng token còn trên máy: chỉ là đang mất mạng, vẫn mở bản lưu */
+function authed(ev,s){const u=s?.user;
+ if(u){if(USER?.id===u.id){if(ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN'){cflush();sync(!live)}}else{if(USER)leave();enter(u,signing);signing=false}}
+ else if(ev==='SIGNED_OUT'){if(USER)leave()}
+ else if(first){const w=LS.get('kaeru.who');if(w&&localStorage.getItem('kaeru.auth'))enter(w);else local('')}
+ first=false;if(ev==='PASSWORD_RECOVERY')authUI('new');acct()}
+async function cloud(){
+ if(!await js('vendor/supabase.js')||!window.supabase)return local('Không tải được phần đồng bộ nên dữ liệu chỉ lưu trong trình duyệt này.');
+ const q=new URLSearchParams(location.search),er=q.get('error_description');
+ try{SB=supabase.createClient(KAERU.url.trim(),KAERU.key.trim(),{auth:{flowType:'pkce',storageKey:'kaeru.auth'}})}catch{return local('Địa chỉ Supabase trong config.js chưa đúng nên dữ liệu chỉ lưu trong trình duyệt này.')}
+ SB.auth.onAuthStateChange((ev,s)=>{setTimeout(authed,0,ev,s)});
+ if(er){history.replaceState(null,'',location.pathname+location.hash);toast('Link trong email đã hết hạn hoặc đã dùng rồi. Bạn xin link mới nhé')}
+ addEventListener('online',()=>{cflush();sync(!live)});addEventListener('pagehide',()=>{if(CL.ct)cache()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CL.ct)cache()}else if(USER){cflush();sync(!live)}})}
+/* giao diện tài khoản */
+const syncSt=()=>CL.bad||(!live?'Đang tải…':CL.q.size?`Đang gửi ${CL.q.size} thay đổi…`:'Đã đồng bộ');
+function acct(){const b=$('#acct');b.hidden=!SB;if(SB)b.innerHTML=USER?`<b>${esc(USER.email)}</b><span>${CL.bad?'Chờ đồng bộ':syncSt()}</span>`:'<b>Đăng nhập</b><span>để đồng bộ các thiết bị</span>';const e=$('#syncst');if(e)e.textContent=syncSt()}
+const syncBox=()=>SB&&!USER?`<section class="box sky" style="margin-bottom:20px"><div class="hd">${ic('laptop')}<h2>Dùng trên nhiều thiết bị</h2><button class="btn" data-a="acct">Đăng nhập</button></div><p class="mut">Dữ liệu đang chỉ nằm trong trình duyệt này. Đăng nhập để lưu lên tài khoản và đồng bộ.</p></section>`:'';
+const AT={in:['Đăng nhập','Đăng nhập'],up:['Tạo tài khoản','Tạo tài khoản'],reset:['Quên mật khẩu','Gửi link đặt lại'],new:['Đặt mật khẩu mới','Lưu mật khẩu']};
+function authUI(m='in',email=''){D=null;
+ if(USER&&m!=='new'){const n=mine().length;dlg.innerHTML=`<h2>Tài khoản</h2><p style="margin-bottom:14px"><b>${esc(USER.email)}</b><br><span class="mut" id="syncst">${esc(syncSt())}</span></p><div class="row">${n?`<button class="btn" data-a="upl">Đưa ${n} mục trên máy này lên</button>`:''}<button class="btn alt" data-a="auth" data-v="new">Đổi mật khẩu</button><button class="btn warn" data-a="out">Đăng xuất</button><button class="btn alt" data-a="x">Đóng</button></div>`}
+ else dlg.innerHTML=`<form data-f="auth" data-m="${m}"><h2>${AT[m][0]}</h2>${m==='reset'?'<p>Nhập email của tài khoản. Hãy mở link trong email bằng chính trình duyệt này.</p>':''}${m!=='new'?`<label>Email<input name="email" type="email" required autocomplete="email" value="${esc(email)}"></label>`:''}${m!=='reset'?`<label>Mật khẩu${m==='in'?'':' (từ 8 ký tự)'}<input name="pw" type="password" required ${m==='in'?'':'minlength="8"'} autocomplete="${m==='in'?'current-password':'new-password'}"></label>`:''}<p id="aerr" role="alert" style="color:var(--pink);font-weight:700" hidden></p><div class="row"><button class="btn">${AT[m][1]}</button><button type="button" class="btn alt" data-a="x">Đóng</button></div>${m==='new'?'':`<div class="row">${m==='in'?'<button type="button" class="lk" data-a="auth" data-v="up">Tạo tài khoản mới</button><button type="button" class="lk" data-a="auth" data-v="reset">Quên mật khẩu</button>':'<button type="button" class="lk" data-a="auth" data-v="in">Quay lại đăng nhập</button>'}</div>`}</form>`;
+ if(!dlg.open)dlg.showModal()}
+const AUER={invalid_credentials:'Email hoặc mật khẩu chưa đúng.',email_not_confirmed:'Email chưa được xác nhận. Bạn mở email và bấm link xác nhận nhé.',user_already_exists:'Email này đã có tài khoản. Bạn đăng nhập nhé.',email_exists:'Email này đã có tài khoản. Bạn đăng nhập nhé.',weak_password:'Mật khẩu này dễ đoán quá. Bạn chọn mật khẩu dài hơn nhé.',same_password:'Mật khẩu mới phải khác mật khẩu cũ.',signup_disabled:'Trang này đang tắt tạo tài khoản mới.',email_address_invalid:'Địa chỉ email này không dùng được.',over_email_send_rate_limit:'Supabase đã gửi quá nhiều email trong giờ này. Bạn thử lại sau một tiếng nhé.',over_request_rate_limit:'Bạn thử quá nhiều lần. Chờ vài phút rồi thử lại nhé.',reauthentication_needed:'Bạn đăng xuất, đăng nhập lại rồi đổi mật khẩu nhé.',session_not_found:'Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.'};
+async function authGo(f){const m=f.dataset.m,o=Object.fromEntries(new FormData(f)),b=f.querySelector('.btn'),email=(o.email||'').trim(),back=/^http/.test(location.protocol)?location.origin+location.pathname:undefined;b.disabled=true;$('#aerr').hidden=true;let r;signing=m==='in'||m==='up';
+ try{r=m==='in'?await SB.auth.signInWithPassword({email,password:o.pw}):m==='up'?await SB.auth.signUp({email,password:o.pw,options:{emailRedirectTo:back}}):m==='reset'?await SB.auth.resetPasswordForEmail(email,{redirectTo:back}):await SB.auth.updateUser({password:o.pw})}catch(e){r={error:e}}
+ b.disabled=false;if(r.error){signing=false;const e=$('#aerr');if(e){e.textContent=AUER[r.error.code]||'Chưa kết nối được. Bạn kiểm tra mạng rồi thử lại nhé.';e.hidden=false}return}
+ if(m==='reset'||m==='up'&&!r.data.session){signing=false;dlg.innerHTML=`<h2>Kiểm tra email nhé</h2><p>${m==='up'?`Nếu <b>${esc(email)}</b> chưa có tài khoản, Supabase vừa gửi link xác nhận tới đó. Bấm link rồi quay lại đăng nhập.`:`Nếu <b>${esc(email)}</b> có tài khoản, link đặt lại mật khẩu vừa được gửi tới đó.`} Nếu không thấy, xem cả hộp thư rác.</p><div class="row"><button class="btn" data-a="x">Đóng</button></div>`;return}
+ dlg.close();toast(m==='new'?'Đã đổi mật khẩu':'Đã đăng nhập')}
+async function signOut(force){if(!force){await cflush();if(CL.q.size){dlg.innerHTML=`<h2>Còn ${CL.q.size} thay đổi chưa đồng bộ</h2><p>Đăng xuất bây giờ sẽ mất các thay đổi này. Bạn nên chờ có mạng rồi đăng xuất.</p><div class="row"><button class="btn" data-a="x">Ở lại</button><button class="btn warn" data-a="outf">Vẫn đăng xuất</button></div>`;return}}
+ const k=[qk(),ck()];dlg.close();try{await SB.auth.signOut({scope:'local'})}catch{}if(USER)leave();localStorage.removeItem('kaeru.auth');for(const x of[...k,'kaeru.who'])LS.set(x,null);toast('Đã đăng xuất')}
+/* AI cho bản tự đăng: gọi Gemini qua Edge Function, key không nằm trong trang */
+async function gem(body,signal){let r,d;try{const{data}=await SB.auth.getSession(),t=data.session?.access_token;if(!t)throw{code:'session_expired'};r=await fetch(KAERU.url.trim().replace(/\/+$/,'')+'/functions/v1/kaeru-ai',{method:'POST',signal,headers:{'Content-Type':'application/json',apikey:KAERU.key.trim(),Authorization:'Bearer '+t},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){throw signal?.aborted?{code:'cancelled'}:e?.code==='session_expired'?e:{code:'upstream_error'}}
+ if(!r.ok)throw{code:d.code||(r.status===401?'session_expired':r.status===404?'not_deployed':'upstream_error')};return d}
+const msgs=i=>typeof i==='string'?[{role:'user',content:i}]:i;
+const GEM=async(i,o={})=>{const d=await gem({messages:msgs(i)},o.signal);o.onText?.({text:d.text,delta:d.text});return d};
+GEM.json=async(i,o={})=>{const{text}=await gem({messages:msgs(i),json:true},o.signal),a=text.search(/[[{]/),b=Math.max(text.lastIndexOf('}'),text.lastIndexOf(']'));try{return JSON.parse(text.slice(a,b+1))}catch{throw{code:'invalid_json'}}};
+const AIW={not_configured:'Máy chủ AI chưa đủ thiết lập. Bạn đặt GEMINI_API_KEY và ALLOWED_EMAILS trong Supabase nhé.',not_allowed:'Email này chưa được phép dùng AI. Thêm email vào ALLOWED_EMAILS trong Supabase nhé.',session_expired:'Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.'};
+async function aiInit(){AI=null;aiWhy='';if(KAERU.ai===false){aiSt='no';return}if(!LS.get('kaeru.aiok')){aiSt='ask';return soft()}aiSt='wait';const me=USER?.id;let er='';try{await gem({ping:true})}catch(e){er=e.code||'x'}if(USER?.id!==me||!me)return;if(er){aiSt='no';aiWhy=AIW[er]||'Chưa gọi được máy chủ AI. Kiểm tra bạn đã tạo function kaeru-ai trong Supabase chưa, rồi tải lại trang.'}else{AI=GEM;aiSt='yes'}if(['assistant','portfolio'].includes(U.view)&&!dlg.open)soft()}
 /* ---------- nghiệp vụ ---------- */
 const U={view:'today',sj:'',sid:null,cat:'',q:'',tm:'list',cm:'mon',cd:now(),sel:now(),wk:0,note:null,edit:false,rg:7,nq:'',lq:'',lv:'',ty:''};
 const cfg=()=>S.get('settings')||{};
@@ -312,7 +389,7 @@ V.today=()=>{const ts=dueToday(),hs=habitsToday(),td=now(),sl=slotsOn(td),d=ts.f
  const hi=h<11?'おはよう！ Chào buổi sáng':h<18?'こんにちは！ Chào bạn':'こんばんは！ Chào buổi tối',c=next(),left=c.exam?diff(td,c.exam):-1;
  const soon=all('task').filter(t=>t.status!=='done'&&t.date>td&&t.date<=add(td,3)).sort(bySched);
  return `<section class="pond">${pond(d,n)}<div class="say"><h1>${hi}</h1><p>${DOWL[wd(td)]}, ${dm(td)}. ${n?(d>=n?'Bạn đã xong hết việc hôm nay, やったね!':`Xong ${d}/${n} mục hôm nay`):'Thêm việc để ao có nụ sen đầu tiên nhé'}</p>${left>=0?`<div class="cd">${ic('prog')}${left?`Còn ${left} ngày tới ${esc(c.goal||'ngày thi')}`:`Hôm nay là ${esc(c.goal||'ngày thi')}`}</div>`:''}</div></section>
-${live&&!S.size?starter():''}${alertBox()}<div class="today"><div class="col">${sl.length?`<section class="box mint"><div class="hd">${ic('bag')}<h2>Buổi học hôm nay</h2></div>${sl.map(x=>slotRow(x,td)).join('')}</section>`:''}<section class="box sky"><div class="hd">${ic('task')}<h2>Việc hôm nay</h2></div>${quick('Ôn 20 từ vựng hôm nay 20h #nhật')}
+${syncBox()}${live&&!S.size?starter():''}${alertBox()}<div class="today"><div class="col">${sl.length?`<section class="box mint"><div class="hd">${ic('bag')}<h2>Buổi học hôm nay</h2></div>${sl.map(x=>slotRow(x,td)).join('')}</section>`:''}<section class="box sky"><div class="hd">${ic('task')}<h2>Việc hôm nay</h2></div>${quick('Ôn 20 từ vựng hôm nay 20h #nhật')}
 ${ts.length?ts.sort((a,b)=>(a.status==='done')-(b.status==='done')||bySched(a,b)).map(t=>row(t,{noDate:t.date===td,subs:1})).join(''):empty('lotus','Chưa có việc nào cho hôm nay','Gõ một việc ở ô phía trên rồi nhấn Thêm.')}
 ${soon.length?`<h3 style="margin:16px 0 4px;color:var(--blue)">3 ngày tới</h3>${soon.map(t=>row(t)).join('')}`:''}</section></div>
 <div class="col"><section class="box mint"><div class="hd">${ic('habit')}<h2>Thói quen</h2><button class="ico" data-a="habit" aria-label="Thêm thói quen">+</button></div>${hs.length?`<div class="hq">${hs.map(x=>`<button data-a="hab" data-id="${esc(x.id)}" data-d="${td}" aria-pressed="${!!x.log?.[td]}">${ic(x.icon)}${esc(x.name)}<span class="stk">${x.log?.[td]?'Xong! ':''}${streak(x)} ngày</span></button>`).join('')}</div>`:'<p class="mut">Chưa có thói quen cho hôm nay. Nhấn dấu + để gieo mầm đầu tiên.</p>'}</section>
@@ -424,10 +501,10 @@ let P=null;function propose(ops,note){P=ops;if(!ops.length){dlg.innerHTML=`${emp
 /* tự xếp lại mỗi ngày một lần, chỉ khi người dùng đã bật */
 let autoDone=0;function auto(){const c=cfg();if(autoDone||!live||!c.auto||c.autoDay===now()||dlg.open)return;autoDone=1;const o=replanOps();save({...c,k:'settings',id:'settings',autoDay:now()});if(o.length){const u=applyOps(o);toast(`Đã tự xếp lại ${o.length} mục cho hôm nay`,u)}}
 /* ---------- trợ lý AI ---------- */
-let AI=null,aiSt='wait',aiCtl=null,aiLive='';
+let AI=null,aiSt='wait',aiCtl=null,aiLive='',aiWhy='',AINM='Gemini';
 const chat=()=>S.get('chat')?.t||[];
-const AIERR={not_granted:'Bạn chưa cho phép trang này dùng Claude. Tải lại trang rồi chọn cho phép để dùng trợ lý.',rate_limited:'Đã chạm giới hạn dùng Claude lúc này. Bạn thử lại sau nhé.',session_expired:'Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.',refused:'Claude không trả lời được câu này. Bạn thử hỏi cách khác nhé.',invalid_json:'Câu trả lời chưa đúng dạng. Bạn bấm thử lại nhé.',cancelled:''};
-const aiErr=e=>e?.code in AIERR?AIERR[e.code]:'Chưa kết nối được với Claude. Bạn thử lại nhé.';
+const AIERR={not_deployed:'Chưa tìm thấy máy chủ AI trong Supabase.',not_configured:'Máy chủ AI chưa đủ thiết lập trong Supabase.',bad_setup:'Gemini từ chối yêu cầu. Kiểm tra lại GEMINI_API_KEY và GEMINI_MODEL trong Supabase nhé.',overloaded:'Gemini đang quá tải. Bạn thử lại sau ít phút nhé.',not_allowed:'Email này chưa được phép dùng AI.',not_granted:'Bạn chưa cho phép trang này dùng Claude. Tải lại trang rồi chọn cho phép để dùng trợ lý.',rate_limited:'Đã chạm giới hạn dùng AI lúc này. Bạn thử lại sau nhé.',session_expired:'Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.',refused:'AI không trả lời được câu này. Bạn thử hỏi cách khác nhé.',invalid_json:'Câu trả lời chưa đúng dạng. Bạn bấm thử lại nhé.',cancelled:''};
+const aiErr=e=>e?.code in AIERR?AIERR[e.code]:'Chưa kết nối được với AI. Bạn thử lại nhé.';
 function ctx(){const td=now(),L=[`Hôm nay: ${DOWL[wd(td)]} ${td}.`,'CÁC MÔN:'],d28=Array.from({length:28},(_,i)=>add(td,-i-1));
  for(const s of sjs()){const m=curM(s.id),sc=scores(s.id).slice(-4);L.push(`- [${s.id}] ${s.name}. Mục tiêu: ${s.goal||'chưa đặt'}${s.date?`; hạn ${s.date} (${s.ev||''})`:''}${s.start?`; bắt đầu ${s.start}`:''}${s.now?`; điểm hiện tại ${s.now}`:''}${s.target?`, điểm mục tiêu ${s.target} ${s.unit||''}`:''}. 7 ngày qua: học ${last7().reduce((n,d)=>n+sm(s.id,d),0)} phút / kế hoạch ${last7().reduce((n,d)=>n+plan(s.id,d),0)} phút. 28 ngày qua: ${d28.reduce((n,d)=>n+sm(s.id,d),0)} phút.${m?` Giai đoạn: ${m.title} (${m.from} đến ${m.to||'?'}), mốc: ${m.check||'không có'}.`:''}${sc.length?` Điểm thử: ${sc.map(x=>`${x.name} ${x.v} (${x.date})`).join('; ')}.`:''}`);
   for(const x of minis().filter(x=>x.sj===s.id&&(!x.to||x.to>=add(td,-7))&&(!x.from||x.from<=add(td,14))).slice(0,6))L.push(`  mục tiêu nhỏ: ${x.title} ${+x.d||0}/${x.n} ${x.u||''} đến ${x.to||'?'}`);
@@ -456,8 +533,8 @@ const ASK=[['star','Nhận xét tuần này','Điểm tốt, chỗ chậm và 3 
 V.assistant=()=>{const c=cfg(),b=aiCtl?'disabled':'';return `<div class="top"><h1>Trợ lý Kaeru</h1>${chat().length?'<button class="btn alt" data-a="aiclr">Xoá trò chuyện</button>':''}</div>${alertBox(1)}
 <section class="box mint" style="margin-bottom:20px"><div class="hd">${ic('cal')}<h2>Lịch theo tiến độ</h2><button class="btn" data-a="replan">Xếp lại lịch</button></div><p>Rải việc quá hạn và chia buổi lỡ thành buổi bù 30 phút, mỗi tối không quá 135 phút học. Phần này không cần AI.</p><label class="row" style="margin-top:10px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="autoc" ${c.auto?'checked':''} style="width:24px;min-height:24px;height:24px;flex:none;accent-color:#157a44"><span><b>Tự xếp lại mỗi ngày khi mình mở trang</b> (luôn có nút hoàn tác)</span></label></section>
 ${aiSt==='yes'?`<div class="asks">${ASK.map((a,i)=>`<button data-a="aiq" data-i="${i}" ${b}>${ic(a[0])}<b>${a[1]}</b><span class="mut">${a[2]}</span></button>`).join('')}</div><section class="box out"><div class="chat">${chat().map((m,i)=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):`<div class="doc">${md(m.content)}</div><button data-a="ainote" data-i="${i}" style="color:var(--blue);font-weight:700">Lưu vào ghi chú</button>`}</div>`).join('')||'<p class="mut">Hỏi mình về cách học, cách sắp lịch, hoặc nhờ giải thích một điểm khó. Mình chỉ thấy dữ liệu trong trang này.</p>'}${aiCtl?`<div class="msg a"><div class="doc" id="aimsg">${aiLive==='…'?'<p>Kaeru đang suy nghĩ…</p>':md(aiLive)}</div></div>`:''}</div>
-<form data-f="chat" style="display:flex;gap:8px;align-items:end"><textarea id="aiq" rows="2" aria-label="Hỏi trợ lý" placeholder="Hỏi Kaeru điều gì đó…" style="flex:1">${esc(U.aiq)}</textarea>${aiCtl?'<button type="button" class="btn alt" data-a="aistop">Dừng</button>':'<button class="btn">Gửi</button>'}</form><p class="mut" style="margin-top:8px">Trợ lý dùng Claude trong tài khoản của bạn và có thể nhầm. Hãy kiểm tra lại thông tin quan trọng.</p></section>`
-:`<section class="box out"><div class="hd">${ic('ai')}<h2>${aiSt==='wait'?'Đang gọi trợ lý…':'Trợ lý AI chưa dùng được ở đây'}</h2></div>${aiSt==='wait'?'':`<p style="margin-bottom:12px">Trò chuyện với AI chỉ chạy khi bạn mở bản trên claude.ai và cho phép dùng Claude. Ở bản này, bạn chép tóm tắt tiến độ rồi dán vào ứng dụng AI bạn hay dùng.</p><button class="btn" data-a="aicopy">Chép tóm tắt để hỏi AI</button>`}</section>`}`};
+<form data-f="chat" style="display:flex;gap:8px;align-items:end"><textarea id="aiq" rows="2" aria-label="Hỏi trợ lý" placeholder="Hỏi Kaeru điều gì đó…" style="flex:1">${esc(U.aiq)}</textarea>${aiCtl?'<button type="button" class="btn alt" data-a="aistop">Dừng</button>':'<button class="btn">Gửi</button>'}</form><p class="mut" style="margin-top:8px">${AINM==='Claude'?'Trợ lý dùng Claude trong tài khoản của bạn.':'Trợ lý dùng Google Gemini. Đừng nhập thông tin riêng tư.'} AI có thể nhầm, hãy kiểm tra lại thông tin quan trọng.</p></section>`
+:aiSt==='ask'?`<section class="box out"><div class="hd">${ic('ai')}<h2>Bật trợ lý AI</h2></div><p style="margin-bottom:10px">Trợ lý dùng Google Gemini. Mỗi lần bạn hỏi, trang gửi câu hỏi và tóm tắt tiến độ: tên môn, mục tiêu, lịch, việc, điểm thử và thói quen. Khi nhờ viết phần giới thiệu, trang gửi thêm nội dung Portfolio, trừ ô họ tên và liên hệ. Trang Ghi chú và email đăng nhập không được gửi.</p><p style="margin-bottom:14px"><b>Ở gói miễn phí, Google có thể dùng nội dung này để cải thiện sản phẩm và có người xem lại.</b> Đừng nhập thông tin riêng tư hay dữ liệu công ty.</p><button class="btn" data-a="aion">Mình hiểu, bật trợ lý</button></section>`:`<section class="box out"><div class="hd">${ic('ai')}<h2>${aiSt==='wait'?'Đang gọi trợ lý…':'Trợ lý AI chưa dùng được ở đây'}</h2></div>${aiSt==='wait'?'':`<p style="margin-bottom:12px">${esc(aiWhy||(AINM==='Claude'?'Bạn cần cho phép trang này dùng Claude để trò chuyện.':SB&&!USER?'Bạn đăng nhập để dùng trợ lý nhé.':'Bản này chưa bật trợ lý AI.'))} Trong lúc đó, bạn có thể chép tóm tắt tiến độ rồi dán vào ứng dụng AI bạn hay dùng.</p>${SB&&!USER?'<button class="btn" data-a="acct">Đăng nhập</button> ':''}<button class="btn" data-a="aicopy">Chép tóm tắt để hỏi AI</button>`}</section>`}`};
 /* ---------- portfolio ---------- */
 const pf=()=>S.get('portfolio')||{},SEC={project:'Dự án',exp:'Kinh nghiệm',edu:'Học vấn',skill:'Kỹ năng',cert:'Chứng chỉ, thành tích'};
 const pfi=()=>all('pfi').sort((a,b)=>(+a.ord||0)-(+b.ord||0)||(a.c||0)-(b.c||0));
@@ -518,7 +595,7 @@ function open(kind,id,pre,vals){const F=FORMS[kind],it=S.get(kind==='goal'?'sett
  dlg.innerHTML=`<form data-f="save"><h2>${old||['goal','pf'].includes(kind)?'Sửa':'Thêm'} ${F.n}</h2>${h}<div class="row"><button class="btn">Lưu</button><button type="button" class="btn alt" data-a="x">Huỷ</button>${old?'<button type="button" class="btn warn" data-a="fdel" style="margin-left:auto">Xoá</button>':''}</div></form>`;
  if(!dlg.open)dlg.showModal()}
 function vals(){const f=new FormData(dlg.querySelector('form')),o=Object.fromEntries(f);if(D.kind==='habit')o.days=f.getAll('days').map(Number);return o}
-dlg.addEventListener('close',()=>{D=null;dlg.innerHTML='';if(later)render()});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{if(dlg.open)return;D=null;dlg.innerHTML='';if(later)render()});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 function submit(){const v=vals(),{kind,it}=D;if(!ok())return;let n={...it,...v};
  if(kind==='task'){n.title=n.title.trim();n.pri=+n.pri;n.subs=v.subs.split('\n').map(x=>x.trim()).filter(Boolean).map(t=>({t,d:(it.subs||[]).find(x=>x.t===t)?.d||0}));const st=n.status;n.status=it.status;n=save(n);if(st!==it.status)status(n,st)}
  else{for(const x of FORMS[kind].f)if(x[2]==='number'||NUM.includes(x[0]))n[x[0]]=n[x[0]]===''?'':+n[x[0]];if(kind==='book'){n.done=+n.done||0;n.total=+n.total||0;n.step=+n.step||1}for(const u of['url','github','linkedin','web'])if(['res','pf','pfi'].includes(kind)&&n[u]?.trim()&&!/^https?:\/\//.test(n[u].trim()))n[u]='https://'+n[u].trim();else if(n[u])n[u]=n[u].trim();if(kind==='mini'){n.n=+n.n||1;n.d=+n.d||0;n.step=+n.step||1}n=save(n);if(kind==='subject'&&D.pre==null&&!it.id&&U.view==='subjects')U.sid=n.id}
@@ -528,19 +605,21 @@ let fc;function flash(){const c=fc.q[0];if(!c){dlg.innerHTML=`${empty('lotus','�
  dlg.innerHTML=`<div class="hd">${ic('vocab')}<h2>Còn ${fc.q.length} thẻ</h2><button class="btn alt" data-a="x">Đóng</button></div><button class="card" data-a="flip"><span>${fc.f?`${inl(c[0])}<small>${c.slice(1).filter(Boolean).map(inl).join('<br>')}</small>`:esc(c[0].replace(/\{([^{}|]+)\|[^{}|]+\}/g,'$1'))+'<small>Chạm để lật thẻ</small>'}</span></button><div class="row" style="justify-content:center"><button class="btn alt" data-a="fno">Ôn lại sau</button><button class="btn" data-a="fyes">Nhớ rồi</button></div>`}
 /* ---------- sự kiện ---------- */
 const A={
+acct:()=>authUI(),auth:e=>authUI(e.dataset.v,dlg.querySelector('[name=email]')?.value),out:()=>signOut(),outf:()=>signOut(true),aion:()=>{LS.set('kaeru.aiok',1);aiInit();render()},
+upl:()=>{if(!ok())return;const l=mine().filter(x=>KINDS.includes(x.k)&&/^[\w-]{1,80}$/.test(x.id));for(const x of l)save(x);const q=LS.get(qk())||{};if(l.every(x=>x.id in q))LS.set('kaeru.data',null);dlg.close();render();toast(`Đang đưa ${l.length} mục lên tài khoản`)},
 mini:(e,x)=>open('mini',x?.k==='mini'?x.id:null,x?.k==='mile'?{mid:x.id,sj:x.sj,from:x.from,to:x.to}:null),mstep:(e,x)=>{const d=Math.max(0,(+x.d||0)+e.dataset.v*(x.step||1));save({...x,d});render();if(d>=x.n&&(+x.d||0)<x.n)toast('Đạt mục tiêu rồi! おめでとう')},
 replan:()=>{if(ok())propose(replanOps())},
 aiq:e=>{const a=ASK[e.dataset.i];if(a[3]==='plan')aiPlan('Điều chỉnh lịch 7 ngày tới theo tiến độ: xử lý buổi lỡ, việc quá hạn, và tăng giờ cho môn đang chậm so với hạn. Giữ tổng giờ hợp lý, không học bù dồn dập.');else if(a[3]==='goals')aiPlan('Với mỗi môn đang học (bỏ qua môn chưa tới ngày bắt đầu), đề xuất 1-2 mục tiêu nhỏ có số đo cho 14 ngày tới, bám giai đoạn hiện tại và không trùng mục tiêu nhỏ đang có. Chỉ dùng loại muc_tieu.');else ask(a[3])},
 aistop:()=>aiCtl?.abort(),aiclr:()=>{const c=S.get('chat');aiCtl?.abort();if(c)del(c,'Đã xoá trò chuyện')},aicopy:()=>copy(RULE+'\n\nHãy nhận xét tiến độ và gợi ý lịch tuần tới cho mình.\n\nDỮ LIỆU:\n'+ctx(),'Đã chép tóm tắt'),
 ainote:e=>{const m=chat()[e.dataset.i];if(m&&save({k:'note',title:'Kaeru gợi ý '+dm(now()),body:m.content,cat:'star',sj:'',pin:0,u:Date.now()}))toast('Đã lưu vào Ghi chú')},
 pfe:()=>open('pf','portfolio'),pfi:(e,x)=>open('pfi',x?.id),pfx:()=>saveFile('portfolio.html',pfFile()),pfimg:()=>$('#pfimg').click(),pfimgx:()=>{save({...pf(),k:'pf',id:'portfolio',img:''});render()},
-pfai:async()=>{if(!AI||aiCtl)return;aiCtl=new AbortController();render();const p=pf();let r;try{r=await AI(`Viết phần giới thiệu bản thân cho trang portfolio, ngôi "mình", 60-90 từ tiếng Việt, chân thật, không sáo rỗng, không bịa thành tích hay con số. Chỉ trả về đoạn văn, không định dạng.\n\nDỮ LIỆU:\nTên: ${p.name||''}\nVị trí: ${p.role||''}\nBản hiện tại: ${p.intro||''}\n${pfi().filter(x=>!x.hide).map(x=>`${SEC[x.sec]}: ${x.title}; ${x.sub||''}; ${x.text||''}`).join('\n')}\nĐang học: ${sjs().filter(s=>!(s.start>now())).map(s=>s.name+', '+(s.goal||'')).join('; ')}`.slice(0,9000),{cache:false,signal:aiCtl.signal})}catch(e){toast(aiErr(e))}aiCtl=null;render();if(r)open('pf','portfolio',null,{intro:r.text.trim()})},
+pfai:async()=>{if(!AI||aiCtl)return;aiCtl=new AbortController();render();const p=pf();let r;try{r=await AI(`Viết phần giới thiệu bản thân cho trang portfolio, ngôi "mình", 60-90 từ tiếng Việt, chân thật, không sáo rỗng, không bịa thành tích hay con số. Chỉ trả về đoạn văn, không định dạng.\n\nDỮ LIỆU:\n${AINM==='Claude'?`Tên: ${p.name||''}\n`:''}Vị trí: ${p.role||''}\nBản hiện tại: ${p.intro||''}\n${pfi().filter(x=>!x.hide).map(x=>`${SEC[x.sec]}: ${x.title}; ${x.sub||''}; ${x.text||''}`).join('\n')}\nĐang học: ${sjs().filter(s=>!(s.start>now())).map(s=>s.name+', '+(s.goal||'')).join('; ')}`.slice(0,9000),{cache:false,signal:aiCtl.signal})}catch(e){toast(aiErr(e))}aiCtl=null;render();if(r)open('pf','portfolio',null,{intro:r.text.trim()})},
 slot:(e,x)=>{const d=e.dataset.d,log={...x.log};log[d]?delete log[d]:log[d]=1;save({...x,log});render()},slotE:(e,x)=>open('slot',x?.id),
 subject:(e,s)=>open('subject',s?.k==='subject'?s.id:null),sub1:(e,s)=>{U.sid=s.id;U.view='subjects';location.hash='subjects';render();scrollTo(0,0)},sback:()=>{U.sid=null;render();scrollTo(0,0)},
 mile:(e,m)=>open('mile',m?.id),mdone:(e,m)=>{save({...m,done:m.done?0:1});render()},score:(e,x)=>open('score',x?.id),
 res:(e,r)=>open('res',r?.id),rst:(e,r)=>{save({...r,st:((+r.st||0)+1)%3});render()},path:(e,r)=>copy(r.path,'Đã chép đường dẫn. Dán vào thanh địa chỉ của File Explorer để mở'),
 lgo:e=>{U.sj=e.dataset.s;U.cat=e.dataset.v;render()},goto:e=>{U.sj=U.sid;U.cat=U.lv=U.ty=U.q=U.lq='';location.hash=e.dataset.v},nnew:()=>newNote('blank'),
-more:()=>{dlg.innerHTML=`<div class="hd"><h2>Các trang khác</h2><button class="btn alt" data-a="x">Đóng</button></div><div class="mg">${VIEWS.slice(4).map(v=>`<a href="#${v[0]}">${ic(v[1])}${v[2]}</a>`).join('')}</div>`;dlg.showModal()},
+more:()=>{dlg.innerHTML=`<div class="hd"><h2>Các trang khác</h2><button class="btn alt" data-a="x">Đóng</button></div><div class="mg">${VIEWS.slice(4).map(v=>`<a href="#${v[0]}">${ic(v[1])}${v[2]}</a>`).join('')}</div>${SB?`<button class="btn alt" data-a="acct" style="margin-top:14px;width:100%">${USER?'Tài khoản':'Đăng nhập để đồng bộ'}</button>`:''}`;D=null;dlg.showModal()},
 exp:()=>saveFile('kaeru-sao-luu.json',JSON.stringify([...S.values()],null,1)),imp:()=>$('#imp').click(),
 tick:(e,t)=>status(t,t.status==='done'?'todo':'done'),task:(e,t)=>open('task',t?.id),taskOn:e=>open('task',null,{date:e.dataset.d}),
 sub:(e,t)=>{save({...t,subs:t.subs.map((x,i)=>i==e.dataset.i?{...x,d:x.d?0:1}:x)});render()},
@@ -566,7 +645,7 @@ function noteIn(){clearTimeout(nt);nt=setTimeout(flush,700)}
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.closest('[data-id]')?.dataset.id;if(['note','nback','set','sub1','more'].includes(a))flush();if(a==='more')e.preventDefault();A[a](b,id&&S.get(id))});
 $('#links').addEventListener('click',e=>{flush();const h=e.target.closest('a')?.hash;if(h==='#subjects'&&U.sid){U.sid=null;render();scrollTo(0,0)}});
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;if(f==='save')return submit();if(f==='prop'){const o=new FormData(e.target).getAll('o').map(i=>P[i]);dlg.close();if(o.length){const u=applyOps(o);if(u)toast(`Đã áp dụng ${o.length} thay đổi`,u)}return}if(f==='chat'){const q=$('#aiq').value.trim();if(q)ask(q);return}const v=$('#qa').value.trim();if(!v||!ok())return;const t=parse(v);if(!t.title)return toast('Bạn viết thêm tên việc nhé');if(!t.date&&U.view==='today')t.date=now();U.draft='';save(t);render();if(U.view==='today'&&t.date>now())toast('Đã thêm vào '+nice(t.date))});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;if(f==='save')return submit();if(f==='auth')return void authGo(e.target);if(f==='prop'){const o=new FormData(e.target).getAll('o').map(i=>P[i]);dlg.close();if(o.length){const u=applyOps(o);if(u)toast(`Đã áp dụng ${o.length} thay đổi`,u)}return}if(f==='chat'){const q=$('#aiq').value.trim();if(q)ask(q);return}const v=$('#qa').value.trim();if(!v||!ok())return;const t=parse(v);if(!t.title)return toast('Bạn viết thêm tên việc nhé');if(!t.date&&U.view==='today')t.date=now();U.draft='';save(t);render();if(U.view==='today'&&t.date>now())toast('Đã thêm vào '+nice(t.date))});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='qa')U.draft=t.value;else if(t.id==='aiq')U.aiq=t.value;else if(t.dataset.q){U[t.dataset.q]=t.value;t.id==='tq'?$('#tl').innerHTML=tlist():t.id==='lqi'?$('#ll').innerHTML=llist():$('#nlst').innerHTML=nlist()}else if(['nt','nb','ncat','nsj'].includes(t.id))noteIn()});
 document.addEventListener('change',e=>{if(e.target.id==='autoc'){save({...cfg(),k:'settings',id:'settings',auto:e.target.checked?1:0,autoDay:now()})}else if(e.target.id==='pfl'){save({...pf(),k:'pf',id:'portfolio',learn:e.target.checked?1:0});render()}else if(e.target.id==='tsj'){T.sj=e.target.value;keep()}else if(e.target.dataset.sel){U[e.target.dataset.sel]=e.target.value;render()}else if(e.target.id==='ntpl'&&e.target.value){flush();newNote(e.target.value)}});
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(later&&!($('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!dlg.open){flush();render()}},150));
