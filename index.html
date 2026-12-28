@@ -34,7 +34,7 @@ nav .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19
 nav a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:700;padding:7px 12px;border-radius:18px;min-height:46px}
 nav a:hover{background:#ffffff26}
 nav a[aria-current]{background:#fff;color:#135a9b}
-#acct{color:#fff;text-align:left;padding:8px 10px;border-radius:14px;font-size:14px;line-height:1.35;min-height:44px}#acct:hover{background:#ffffff26}#acct b,#acct span{display:block;overflow:hidden;text-overflow:ellipsis}.lk{color:var(--blue);font-weight:700;min-height:44px;padding:0 6px}nav .foot{margin-top:auto;font-size:14px;padding:0 10px;line-height:1.4}
+#acct{color:#fff;text-align:left;padding:8px 10px;border-radius:14px;font-size:14px;line-height:1.35;min-height:44px}#acct:hover{background:#ffffff26}#acct b,#acct span{display:block;overflow:hidden;text-overflow:ellipsis}.lk{color:var(--blue);font-weight:700;min-height:44px;padding:0 6px}
 main{padding:28px max(3vw,16px,env(safe-area-inset-right,0px)) 60px max(3vw,16px);max-width:1280px;width:100%}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}.top h1{flex:1 1 240px}
 .btn{background:var(--btn);color:#fff;font-weight:800;padding:8px 20px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:8px;--s:24px}
@@ -132,11 +132,11 @@ dialog{clip-path:inset(0 round 32px);scrollbar-width:thin}.warnb{background:ligh
 @media(max-width:860px){nav a.m{display:none}.more{display:flex!important}.lg{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.r .st{min-width:0}.mon .ev[class*=" c"]{background:var(--f)}.sub-h{--s:60px;padding:16px}}
 @media(max-width:1080px){.today,.calw{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){#app{display:block}
-nav{position:fixed;inset:auto 0 0 0;height:auto;top:auto;z-index:5;flex-direction:row;gap:0;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}nav .brand,nav .foot,#acct{display:none}
+nav{position:fixed;inset:auto 0 0 0;height:auto;top:auto;z-index:5;flex-direction:row;gap:0;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}nav .brand,#acct{display:none}
 nav a{flex:1;flex-direction:column;gap:0;font-size:12px;padding:4px 0;justify-content:center;border-radius:14px;white-space:nowrap;--s:30px;letter-spacing:-.02em}
 main{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(110px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px))}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .notes{grid-template-columns:minmax(0,1fr)}.notes.open .nl{display:none}.notes:not(.open) .ed{display:none}}
-@media(min-width:861px){.back{display:none!important}}
+@media(min-width:861px){.back{display:none!important}nav{height:100dvh;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff66 transparent}nav .brand,nav a,#acct{flex:none}#acct{margin-top:auto}}
 @media(max-width:640px){.board,.g2{grid-template-columns:minmax(0,1fr)}.board .box{min-height:0}.day{min-height:58px;padding:3px;align-items:center}.mon .ev{width:8px;height:8px;padding:0;border-radius:50%;background:var(--blue);font-size:0;flex:none}.mon .ev.d{background:var(--h3)}.mon .day{flex-flow:row wrap;justify-content:center;align-content:flex-start}.mon .day>b{flex:none;margin:0 calc(50% - 14px)}
 .wk{grid-template-columns:minmax(0,1fr)}.wk .dow{display:none}.wk .day{min-height:56px;align-items:stretch;padding:8px}
 .hb{grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:2px solid var(--line)}.hb .nm{grid-column:1/6}.hb .stk{grid-column:6/8;grid-row:1}.hb.h>:first-child,.hb.h>:last-child{display:none}.leaf{width:100%}.hb.h{font-size:12px}
@@ -147,7 +147,7 @@ main{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(1
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="defs"></svg>
 <div id="app">
-<nav aria-label="Các trang"><div class="brand"><svg class="i"><use href="#i-frog"/></svg>Góc học Kaeru</div><div id="links" style="display:contents"></div><p class="foot" id="foot"></p><button id="acct" data-a="acct" hidden></button></nav>
+<nav aria-label="Các trang"><div class="brand"><svg class="i"><use href="#i-frog"/></svg>Góc học Kaeru</div><div id="links" style="display:contents"></div><button id="acct" data-a="acct" hidden></button></nav>
 <main><p id="net" hidden></p><div id="main"></div></main>
 </div>
 <dialog id="dlg"></dialog><input type="file" id="imp" accept=".json,application/json" hidden aria-label="File sao lưu"><input type="file" id="pfimg" accept="image/*" hidden aria-label="Ảnh đại diện">
@@ -555,7 +555,7 @@ function render(){later=false;const m=$('#main'),a=document.activeElement,k=m.co
  if(!live&&!S.size)m.innerHTML=`<div class="box mint">${empty('frog','Kaeru đang mở sổ của bạn…','Chờ một chút nhé.')}</div>`;else m.innerHTML=V[U.view]();
  if(k){const e=document.getElementById(k);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch{}}}
  document.querySelectorAll('nav a').forEach(x=>x.hash==='#'+U.view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
- const c=next(),l=c.exam?diff(now(),c.exam):-1;$('#foot').textContent=l>=0?`Còn ${l} ngày tới ${c.goal||'kỳ thi'}`:'';timer()}
+ timer()}
 function go(){const h=location.hash.slice(1);if(dlg.open&&!D)dlg.close();if(V[h]&&h!==U.view){U.view=h;render();scrollTo(0,0)}}
 addEventListener('hashchange',go);
 document.head.append(Object.assign(document.createElement('style'),{textContent:PFC}));
