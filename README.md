@@ -1,33 +1,105 @@
 # Góc học Kaeru
 
-Trang web quản lý nhiều môn học và mục tiêu: lộ trình, buổi học, công việc, lịch, ghi chú, tài liệu, thói quen, tiến độ, trợ lý và portfolio.
+Trang web quản lý nhiều môn học và mục tiêu cùng lúc: lộ trình, buổi học, công việc, lịch, ghi chú, tài liệu, thói quen, tiến độ, trợ lý AI và portfolio.
 
-## Chạy trên máy
+**Mở app: https://huongmai21.github.io/goc-hoc-kaeru/**
 
-Mở `index.html` bằng trình duyệt. Không cần cài đặt gì.
+## Mở app như thế nào
 
-## Đăng nhập, đồng bộ, AI và đưa lên mạng
+Không cần tải hay cài phần mềm. Mở địa chỉ trên bằng Chrome, Edge hoặc Safari, rồi đăng nhập bằng email để dữ liệu giống nhau trên mọi thiết bị.
 
-Làm theo [HUONG-DAN-SUPABASE.md](HUONG-DAN-SUPABASE.md). Khi `config.js` còn trống, trang vẫn chạy và chỉ lưu trong trình duyệt.
+Muốn có biểu tượng con ếch riêng và mở như một ứng dụng:
 
-## Các file
+| Thiết bị | Cách làm |
+| --- | --- |
+| Máy tính, Chrome | Menu ⋮ ở góc phải, chọn Truyền, lưu và chia sẻ, rồi Cài đặt trang dưới dạng ứng dụng |
+| Máy tính, Edge | Menu … ở góc phải, chọn Ứng dụng, rồi Cài đặt trang web này dưới dạng ứng dụng |
+| Android, Chrome | Menu ⋮, chọn Thêm vào màn hình chính |
+| iPhone, iPad, Safari | Nút Chia sẻ, chọn Thêm vào MH chính |
+
+Tên menu có thể khác một chút tuỳ phiên bản trình duyệt. Trên iPhone, app ngoài màn hình chính có thể yêu cầu đăng nhập lại một lần.
+
+Cần có mạng để mở app. Nếu mất mạng khi app đang mở, bạn vẫn dùng tiếp được và thay đổi sẽ được gửi lên khi có mạng lại.
+
+## Bắt đầu trong 5 bước
+
+1. **Môn học**: tạo môn, đặt mục tiêu và ngày thi.
+2. Mở môn đó, thêm giai đoạn vào **Lộ trình**, rồi thêm mục tiêu nhỏ cho từng giai đoạn.
+3. Thêm **Buổi học trong tuần**, ví dụ thứ hai 20:00 học ngữ pháp 90 phút.
+4. **Tài liệu**: thêm sách, trang web, video và chọn đúng môn, kỹ năng.
+5. Mỗi ngày mở **Hôm nay** và tick những gì đã học.
+
+Đã có bản sao lưu thì vào Môn học, bấm **Nhập từ file**.
+
+## Ý nghĩa của các trang
+
+Trên điện thoại, các trang không có ở thanh dưới nằm trong mục **Thêm**.
+
+| Trang | Dùng để làm gì |
+| --- | --- |
+| **Hôm nay** | Những gì cần làm trong ngày: buổi học, công việc, thói quen và đồng hồ tập trung |
+| **Môn học** | Mỗi môn có mục tiêu, lộ trình, điểm thi thử, buổi học trong tuần và tài liệu chính. Sao lưu và nhập dữ liệu cũng ở đây |
+| **Công việc** | Việc làm một lần, như làm đề hay nộp bài. Xem dạng danh sách hoặc bảng Cần làm, Đang làm, Đã xong |
+| **Lịch** | Buổi học, công việc và ngày thi theo tháng hoặc tuần. Bấm vào một ngày để xem chi tiết |
+| **Ghi chú** | Ghi kiến thức, có mẫu sẵn. Câu trả lời AI bạn lưu lại cũng nằm ở đây |
+| **Tài liệu** | Kệ sách, trang web, video, chia theo môn, kỹ năng, dạng và trình độ |
+| **Trợ lý AI** | Nhắc khi chậm tiến độ, xếp lại lịch, trả lời câu hỏi và gợi ý cách học |
+| **Thói quen** | Việc lặp lại hằng ngày, như 20 phút flashcard, kèm chuỗi ngày giữ được |
+| **Tiến độ** | Giờ học, công việc đã xong và so sánh giữa các môn |
+| **Portfolio** | Trang giới thiệu bản thân, sửa được và xuất ra file HTML |
+
+**Buổi học, công việc và thói quen khác nhau thế nào?** Buổi học lặp theo thứ trong tuần. Công việc làm xong là hết. Thói quen là việc nhỏ muốn giữ đều.
+
+## Cách dùng hay gặp
+
+### Mở tài liệu từ buổi học hoặc công việc
+
+Bấm dòng **Gợi ý tài liệu** bên dưới buổi học hoặc công việc. App gợi ý tối đa 3 tài liệu cùng môn và kỹ năng. Từ đây bạn cũng mở được môn học, kệ tài liệu và ngày trên lịch.
+
+Muốn tự chọn, bấm **Chọn tài liệu khác**, tick tài liệu hoặc dán link, rồi bấm Lưu.
+
+File PDF trong máy tính chỉ có nút **Chép đường dẫn**, vì trình duyệt không cho trang web mở file trong máy. Để mở được cả trên điện thoại, đưa file lên Google Drive rồi dán link vào tài liệu.
+
+### Các nút + và − ở Lộ trình
+
+- **+10 từ**, **+1 đề**: vừa học thêm chừng đó, cộng vào tiến độ của mục tiêu nhỏ.
+- **−**: bấm nhầm thì trừ lại.
+- Số cộng mỗi lần đổi được khi bấm vào tên mục tiêu nhỏ.
+
+### Lưu câu trả lời của AI
+
+Bấm **Lưu vào ghi chú** dưới câu trả lời. Ghi chú nằm ở trang **Ghi chú**, tên bắt đầu bằng “Kaeru:”. Nếu không thấy, chọn **Tất cả môn** ở đầu trang.
+
+### Thêm việc nhanh
+
+Gõ một dòng ở trang Công việc, ví dụ `Làm đề N3 ngày mai 19h30 #nhật !!`. App tự nhận ngày, giờ, môn và mức quan trọng.
+
+### Sao lưu
+
+Vào **Môn học**, bấm **Lưu bản sao lưu** để tải về một file `.json`. Nhập lại chỉ thêm mục còn thiếu, không ghi đè.
+
+## Dữ liệu nằm ở đâu
+
+- Chưa đăng nhập: trong trình duyệt đang dùng. Xoá dữ liệu trình duyệt là mất.
+- Đã đăng nhập: trong Supabase, kèm một bản trên máy để dùng khi mất mạng.
+- Bản trên claude.ai: lưu riêng theo tài khoản Claude, không đồng bộ với Supabase.
+
+Các file `ke-hoach-*.json` và `kaeru-sao-luu*.json` chứa thông tin cá nhân nên đã được bỏ qua trong `.gitignore`.
+
+## Trợ lý AI
+
+- Nhắc chậm tiến độ và xếp lại lịch chỉ chạy khi trang đang mở.
+- Trò chuyện dùng Gemini ở bản tự đăng, dùng Claude ở bản claude.ai.
+
+## Dành cho người muốn tự cài
+
+Tải repo về và mở `index.html` là chạy, dữ liệu chỉ lưu trong trình duyệt. Muốn có đăng nhập, đồng bộ, AI và đưa lên mạng thì làm theo [HUONG-DAN-SUPABASE.md](HUONG-DAN-SUPABASE.md), thay `config.js` bằng thông tin Supabase của bạn.
 
 | File | Việc |
 | --- | --- |
 | `index.html` | Toàn bộ giao diện và logic |
 | `config.js` | Địa chỉ và publishable key của Supabase |
+| `manifest.webmanifest`, `icon-*.png` | Tên và biểu tượng khi cài như ứng dụng |
 | `supabase/schema.sql` | Bảng dữ liệu và quy tắc ai đọc được gì |
 | `supabase/functions/kaeru-ai/index.ts` | Máy chủ nhỏ gọi Gemini, giữ API key ngoài trang web |
 | `vendor/supabase.js` | Thư viện supabase-js 2.121.0 (giấy phép MIT) |
-
-## Dữ liệu
-
-- Chưa đăng nhập: dữ liệu nằm trong trình duyệt (localStorage).
-- Đã đăng nhập: dữ liệu nằm trong Supabase, có một bản lưu trên máy để dùng khi mất mạng.
-- Bản trên claude.ai: lưu riêng theo tài khoản Claude, không đồng bộ với Supabase.
-- Vào Môn học để lưu bản sao lưu hoặc nhập lại từ file `.json`. Các file `ke-hoach-*.json` và `kaeru-sao-luu*.json` chứa thông tin cá nhân nên đã được bỏ qua trong `.gitignore`.
-
-## Trợ lý
-
-- Nhắc chậm tiến độ và xếp lại lịch chạy được ở mọi nơi, chỉ khi trang đang mở.
-- Trò chuyện với AI dùng Gemini ở bản tự đăng, dùng Claude ở bản claude.ai.
