@@ -88,7 +88,7 @@ Bấm **Lưu vào ghi chú** dưới câu trả lời. Ghi chú nằm ở trang 
    ```
 
    Thứ tự là từ, cách đọc, nghĩa, ví dụ. Dán thẳng từ Excel hoặc Google Sheets cũng được.
-2. Nếu đã bật trợ lý AI, chỉ cần gõ từ hoặc viết "10 từ N3 về công việc" rồi bấm **AI điền giúp**. Xem lại trước khi lưu, vì AI có thể nhầm.
+2. Nếu đã bật trợ lý AI, chỉ cần gõ từ rồi bấm **AI điền giúp**, có ở cả hai khung. Trong **Thêm nhiều từ** còn viết được yêu cầu như "10 từ N3 về công việc". Xem lại trước khi lưu, vì AI có thể nhầm.
 3. Bấm **Ôn thẻ**, tự nhớ rồi mới lật. Mỗi lượt tối đa 20 thẻ.
 
 Mỗi lần chọn **Nhớ rồi**, thẻ quay lại thưa hơn: sau 1, 3, 7, 14, 30 rồi 60 ngày. Chọn **Chưa nhớ** thì thẻ quay lại ngay trong lượt đó. Trên máy tính, sau khi lật thẻ có thể bấm phím → là nhớ, ← là chưa nhớ.
