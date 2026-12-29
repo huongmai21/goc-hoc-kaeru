@@ -42,6 +42,7 @@ Trên điện thoại, các trang không có ở thanh dưới nằm trong mục
 | **Công việc** | Việc làm một lần, như làm đề hay nộp bài. Xem dạng danh sách hoặc bảng Cần làm, Đang làm, Đã xong |
 | **Lịch** | Buổi học, công việc và ngày thi theo tháng hoặc tuần. Bấm vào một ngày để xem chi tiết |
 | **Ghi chú** | Ghi kiến thức, có mẫu sẵn. Câu trả lời AI bạn lưu lại cũng nằm ở đây |
+| **Từ vựng** | Sổ từ của từng môn. Mỗi từ tự thành một flashcard, app nhắc ôn đúng ngày |
 | **Tài liệu** | Kệ sách, trang web, video, chia theo môn, kỹ năng, dạng và trình độ |
 | **Trợ lý AI** | Nhắc khi chậm tiến độ, xếp lại lịch, trả lời câu hỏi và gợi ý cách học |
 | **Thói quen** | Việc lặp lại hằng ngày, như 20 phút flashcard, kèm chuỗi ngày giữ được |
@@ -57,11 +58,12 @@ Trên điện thoại, các trang không có ở thanh dưới nằm trong mục
 Mỗi buổi học và công việc hiện sẵn **một tài liệu chính** kèm phần cần học, ví dụ "Tuần 1, ngày 1–3, trang 18–23". Buổi có hai kỹ năng, như kanji và từ vựng, hiện mỗi kỹ năng một tài liệu. Nhãn **N4**, **N3** cạnh tên buổi là trình độ của giai đoạn đang học.
 
 - Phần cần học chuyển sang bài kế tiếp khi bạn tick xong buổi. Lỡ một buổi thì không bị nhảy bài.
+- Dòng **Video** hoặc **Đọc thêm** ở cuối khung là phần học kèm, bấm **Xem** để mở đúng video của buổi đó. Không bắt buộc, bỏ qua được khi ít thời gian.
 - Bấm **Xem thêm** để xem giai đoạn, mở môn học hoặc cả kệ tài liệu.
 - Bấm **Đổi tài liệu** để tự chọn. Lựa chọn cho buổi học chỉ dùng trong giai đoạn hiện tại, sang giai đoạn mới app lấy lại tài liệu theo lộ trình.
 - Nếu môn chưa có lộ trình chi tiết, app chỉ chọn tài liệu đúng trình độ. Không chắc thì để trống và hiện nút **Chọn tài liệu**.
 
-Lộ trình chi tiết được nhập từ file, ở **Môn học**, nút **Nhập từ file**.
+Lộ trình chi tiết được nhập từ file, ở **Môn học**, nút **Nhập từ file**. File bổ sung thêm tài liệu, buổi học mới và cập nhật giai đoạn cũ. Tên, ngày và ghi chú bạn đã tự sửa được giữ nguyên, còn tài liệu của từng giai đoạn được thay theo file mới.
 
 File PDF trong máy tính chỉ có nút **Chép đường dẫn**, vì trình duyệt không cho trang web mở file trong máy. Để mở được cả trên điện thoại, đưa file lên Google Drive rồi dán link vào tài liệu.
 
@@ -75,13 +77,31 @@ File PDF trong máy tính chỉ có nút **Chép đường dẫn**, vì trình d
 
 Bấm **Lưu vào ghi chú** dưới câu trả lời. Ghi chú nằm ở trang **Ghi chú**, tên bắt đầu bằng “Kaeru:”. Nếu không thấy, chọn **Tất cả môn** ở đầu trang.
 
+### Học từ vựng bằng flashcard
+
+1. Mở **Từ vựng**. Bấm **Thêm từ** để ghi từng từ, hoặc **Thêm nhiều từ** để dán cả danh sách, mỗi dòng một từ:
+
+   ```
+   経験 | けいけん | kinh nghiệm | いい経験になりました。
+   你好 | xin chào
+   deadline - hạn chót
+   ```
+
+   Thứ tự là từ, cách đọc, nghĩa, ví dụ. Dán thẳng từ Excel hoặc Google Sheets cũng được.
+2. Nếu đã bật trợ lý AI, chỉ cần gõ từ hoặc viết "10 từ N3 về công việc" rồi bấm **AI điền giúp**. Xem lại trước khi lưu, vì AI có thể nhầm.
+3. Bấm **Ôn thẻ**, tự nhớ rồi mới lật. Mỗi lượt tối đa 20 thẻ.
+
+Mỗi lần chọn **Nhớ rồi**, thẻ quay lại thưa hơn: sau 1, 3, 7, 14, 30 rồi 60 ngày. Chọn **Chưa nhớ** thì thẻ quay lại ngay trong lượt đó. Trên máy tính, sau khi lật thẻ có thể bấm phím → là nhớ, ← là chưa nhớ.
+
+Bảng từ trong **Ghi chú** cũng chuyển sang được: mở ghi chú rồi bấm **Đưa vào Từ vựng**. Nút **Nghe** dùng giọng đọc có sẵn của máy, nên máy thiếu giọng tiếng Nhật hoặc tiếng Trung thì cần cài thêm.
+
 ### Thêm việc nhanh
 
 Gõ một dòng ở trang Công việc, ví dụ `Làm đề N3 ngày mai 19h30 #nhật !!`. App tự nhận ngày, giờ, môn và mức quan trọng.
 
 ### Sao lưu
 
-Vào **Môn học**, bấm **Lưu bản sao lưu** để tải về một file `.json`. Nhập lại chỉ thêm mục còn thiếu, không ghi đè.
+Vào **Môn học**, bấm **Lưu bản sao lưu** để tải về một file `.json`. Nhập lại bản sao lưu chỉ thêm mục còn thiếu, không ghi đè.
 
 ## Dữ liệu nằm ở đâu
 
